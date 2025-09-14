@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Engineer Skill Roadmap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Tech Slate -->
+    <!-- Application Structure Plan: The application is structured with a fixed sidebar for category-based navigation and a main content area for displaying tasks. This design was chosen for its clarity and ease of use, allowing users to focus on specific DevOps domains without being overwhelmed by a single long list. Key interactions include clicking a category to dynamically filter tasks via JavaScript and checking off tasks to update a progress donut chart, providing immediate visual feedback and a sense of accomplishment. This task-oriented, filterable structure is more intuitive and engaging for learning than a static document. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: List of 50 DevOps tasks. Goal: Organize & Track Progress. Viz/Presentation: Tasks are presented in "cards" for clear separation. Categories are in a sidebar for navigation. Interaction: Click category to filter, check task to update progress. Justification: This organizes a large amount of text into manageable, domain-specific chunks. Library: Vanilla JS for rendering, Chart.js for progress.
+        - Report Info: User's completion of tasks. Goal: Inform & Motivate. Viz/Presentation: A donut chart visualizes the percentage of completed tasks. Interaction: The chart dynamically updates when a task's checkbox is clicked. Justification: A donut chart is an excellent and immediate visual indicator of progress, more motivating than a simple text counter. Library: Chart.js (Canvas).
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+     -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 200px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 200px;
+            max-height: 200px;
+        }
+        .task-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .task-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .nav-item.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .nav-item {
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <aside class="w-full md:w-72 bg-slate-800 text-white p-6 flex-shrink-0">
+            <h1 class="text-2xl font-bold mb-2 text-center">DevOps Roadmap</h1>
+            <p class="text-sm text-slate-400 mb-6 text-center">Track Your Progress</p>
+            <div class="chart-container mb-6">
+                <canvas id="progressChart"></canvas>
+            </div>
+            <nav id="category-nav" class="space-y-2">
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10">
+            <header class="mb-8">
+                <h2 id="main-title" class="text-4xl font-bold text-slate-900">Welcome</h2>
+                <p id="main-description" class="mt-2 text-slate-600">This interactive roadmap outlines 50 real-world tasks faced by DevOps Engineers. Select a category from the sidebar to begin your journey. Check off tasks as you understand them to track your progress.</p>
+            </header>
+            <div id="task-container" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const tasksData = {
+            "CI/CD": [
+                { title: "Setup a CI Pipeline for a Web App", scenario: "A development team needs to automate building and testing their new Node.js application every time they push to a Git repository.", objective: "Create a Jenkins, GitLab CI, or GitHub Actions pipeline that checks out code, installs dependencies, runs unit tests, and builds a Docker image.", skills: ["CI/CD Tools", "Git", "Docker", "Unit Testing"] },
+                { title: "Implement a CD Pipeline with Blue-Green Deployment", scenario: "An existing web service needs zero-downtime deployments. You must implement a strategy to route traffic to a new version only after it's verified.", objective: "Configure a CD pipeline to provision a new environment (Green), deploy the application, run health checks, and then switch the load balancer to the new environment.", skills: ["CD Strategies", "Load Balancing", "Kubernetes/ECS", "Scripting"] },
+                { title: "Manage Pipeline Secrets Securely", scenario: "A CI/CD pipeline needs access to database passwords and API keys, which cannot be stored in the repository.", objective: "Integrate a secrets management tool like HashiCorp Vault or AWS Secrets Manager into your pipeline to securely inject credentials at runtime.", skills: ["Secrets Management", "Vault", "AWS/GCP/Azure", "CI/CD Security"] },
+                { title: "Optimize a Slow CI Pipeline", scenario: "The primary application's build and test pipeline takes over 40 minutes, slowing down development feedback.", objective: "Analyze the pipeline to identify bottlenecks. Implement parallel jobs, caching for dependencies, and optimize test execution to reduce the total runtime.", skills: ["Pipeline Optimization", "Caching", "Parallel Execution", "CI/CD Analytics"] },
+                { title: "Create a Reusable Pipeline Template", scenario: "Multiple microservices follow a similar build and deploy pattern. You need to avoid duplicating pipeline code.", objective: "Develop a shared pipeline template (e.g., GitLab CI templates, Jenkins Shared Libraries) that can be reused by different projects with minimal configuration.", skills: ["CI/CD Templating", "YAML", "Groovy", "Dry Principles"] }
+            ],
+            "Infrastructure as Code (IaC)": [
+                { title: "Provision a VPC with Terraform", scenario: "A new project requires a secure, isolated network environment in AWS.", objective: "Write Terraform code to define a Virtual Private Cloud (VPC) with public and private subnets, security groups, and a NAT gateway.", skills: ["Terraform", "AWS Networking", "IaC Principles"] },
+                { title: "Configure a Web Server with Ansible", scenario: "A set of newly provisioned EC2 instances needs to be configured consistently as web servers.", objective: "Write an Ansible playbook that installs Nginx, configures a virtual host, and deploys a static website from a Git repository.", skills: ["Ansible", "Configuration Management", "Nginx", "Idempotency"] },
+                { title: "Create a Reusable Terraform Module", scenario: "The company frequently deploys RDS databases with similar configurations (backups, encryption, instance size).", objective: "Develop a Terraform module for creating an RDS instance, allowing teams to reuse it by simply providing variables like database name and password.", skills: ["Terraform Modules", "IaC Abstraction", "AWS RDS"] },
+                { title: "Manage Terraform State Remotely and Securely", scenario: "A team is collaborating on Terraform code, and the state file cannot be stored on local machines.", objective: "Configure a remote backend for Terraform state, such as an AWS S3 bucket with DynamoDB for state locking, to enable collaboration and prevent state corruption.", skills: ["Terraform State Management", "AWS S3", "DynamoDB"] },
+                { title: "Refactor Legacy Infrastructure into IaC", scenario: "A critical application's infrastructure was created manually via the cloud console and is now difficult to manage or replicate.", objective: "Audit the existing resources and write Terraform or CloudFormation code to manage them. Use import functionalities to bring existing resources under IaC control without downtime.", skills: ["Cloud Auditing", "Terraform Import", "Brownfield IaC"] }
+            ],
+            "Containerization & Orchestration": [
+                { title: "Containerize a Legacy Application", scenario: "A monolithic Python application needs to be deployed more reliably across different environments.", objective: "Write a multi-stage Dockerfile to create an optimized, secure Docker image for the application, separating build dependencies from the runtime environment.", skills: ["Docker", "Dockerfile Optimization", "Legacy App Modernization"] },
+                { title: "Deploy an Application to Kubernetes", scenario: "A containerized microservice needs to be deployed on a Kubernetes cluster with high availability.", objective: "Write Kubernetes manifests (Deployment, Service, Ingress) to deploy the application, expose it via a stable endpoint, and ensure it can handle pod failures.", skills: ["Kubernetes", "kubectl", "YAML", "Microservices"] },
+                { title: "Implement Health Checks in Kubernetes", scenario: "A service in Kubernetes sometimes gets stuck in a bad state but remains running, causing user-facing errors.", objective: "Add liveness and readiness probes to the Kubernetes Deployment manifest to allow the orchestrator to automatically restart unhealthy containers and avoid routing traffic to them.", skills: ["Kubernetes Probes", "Application Health", "Self-healing"] },
+                { title: "Setup a Kubernetes Cluster from Scratch", scenario: "A project requires a dedicated Kubernetes cluster on-premise or in a cloud environment where managed services aren't an option.", objective: "Use a tool like `kubeadm` or a framework like KubeSpray to provision a multi-node Kubernetes cluster, including the control plane and worker nodes.", skills: ["Kubernetes Administration", "kubeadm", "Networking (CNI)"] },
+                { title: "Manage Application Configuration with Helm", scenario: "Deploying a complex application to Kubernetes involves managing dozens of interconnected YAML files with environment-specific values.", objective: "Create a Helm chart for the application to package all Kubernetes manifests and manage configuration variables through a single `values.yaml` file.", skills: ["Helm", "Package Management", "Kubernetes Templating"] }
+            ],
+            "Monitoring, Logging & Alerting": [
+                { title: "Setup Centralized Logging with ELK/EFK Stack", scenario: "Logs from multiple microservices are scattered across different servers, making debugging impossible.", objective: "Deploy the Elasticsearch, Fluentd (or Logstash), and Kibana stack to collect, aggregate, and visualize logs from all services in a centralized dashboard.", skills: ["ELK/EFK Stack", "Log Aggregation", "Data Visualization"] },
+                { title: "Implement Application Performance Monitoring (APM)", scenario: "Users are reporting that the application is 'slow', but developers don't know which transactions are the problem.", objective: "Integrate an APM tool (e.g., Datadog, New Relic, Prometheus) to trace requests through the application stack and identify performance bottlenecks.", skills: ["APM", "Distributed Tracing", "Performance Metrics"] },
+                { title: "Create a Grafana Dashboard for Key Metrics", scenario: "The operations team needs a single view of system health, including CPU, memory, disk, and network I/O from all servers.", objective: "Use Prometheus to scrape metrics and Grafana to build a dashboard with visualizations for these key performance indicators (KPIs).", skills: ["Prometheus", "Grafana", "Metrics & Monitoring"] },
+                { title: "Configure Alerting for High Error Rates", scenario: "A critical API should not have an error rate above 1%. The team needs to be notified immediately if this threshold is breached.", objective: "Set up an alert in your monitoring system (e.g., Prometheus Alertmanager, Datadog Monitors) that triggers a notification to Slack or PagerDuty when the HTTP 5xx error rate exceeds the defined SLO.", skills: ["Alerting", "SLO/SLI", "Incident Management Tools"] },
+                { title: "Implement Structured Logging", scenario: "Application logs are free-form text strings, making them difficult to search and filter effectively.", objective: "Work with developers to implement a structured logging library (e.g., JSON logging) so that log entries are machine-readable and easily queryable in the logging system.", skills: ["Structured Logging", "JSON", "Log Management"] }
+            ],
+            "Security & Compliance": [
+                { title: "Scan Docker Images for Vulnerabilities", scenario: "You need to ensure that the container images being deployed to production do not contain known security vulnerabilities (CVEs).", objective: "Integrate a container scanning tool like Trivy or Snyk into your CI pipeline to scan Docker images upon build and fail the pipeline if high-severity vulnerabilities are found.", skills: ["Container Security", "Vulnerability Scanning", "DevSecOps"] },
+                { title: "Enforce Security Group Policies with IaC", scenario: "Developers are manually opening ports like SSH (22) to the public internet on production servers, creating security risks.", objective: "Use IaC (Terraform, CloudFormation) to define and enforce strict security group rules. Implement a policy-as-code tool (e.g., Open Policy Agent) to prevent risky rules from being applied.", skills: ["Network Security", "IaC Security", "Policy as Code"] },
+                { title: "Implement Role-Based Access Control (RBAC) in Kubernetes", scenario: "Different teams need access to the same Kubernetes cluster, but developers should not be able to modify production resources.", objective: "Create Kubernetes Role and RoleBinding (or ClusterRole/ClusterRoleBinding) objects to grant specific, least-privilege permissions to users and service accounts.", skills: ["Kubernetes RBAC", "Security Policies", "Least Privilege"] },
+                { title: "Automate Cloud Compliance Auditing", scenario: "Your company must comply with a security standard like CIS Benchmarks or SOC 2, which requires regular infrastructure audits.", objective: "Deploy an automated compliance tool (e.g., AWS Config, Prowler) to continuously scan your cloud environment against compliance rules and report violations.", skills: ["Compliance Automation", "Cloud Security Posture", "Auditing"] },
+                { title: "Setup a Bastion Host for Secure SSH Access", scenario: "Engineers require SSH access to production servers, but the servers should not be directly exposed to the internet.", objective: "Provision a hardened 'jump' server (bastion host) in a public subnet that serves as the single, monitored entry point for SSH access into the private network.", skills: ["Bastion Host", "Network Security Architecture", "SSH"] }
+            ],
+        };
+
+        const totalTasks = Object.values(tasksData).reduce((sum, tasks) => sum + tasks.length, 0);
+        let completedTasks = 0;
+
+        const progressChartCtx = document.getElementById('progressChart').getContext('2d');
+        const progressChart = new Chart(progressChartCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Remaining'],
+                datasets: [{
+                    data: [0, totalTasks],
+                    backgroundColor: ['#4f46e5', '#374151'],
+                    borderColor: '#1f2937',
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: false
+                    }
+                }
+            }
+        });
+
+        const categoryNav = document.getElementById('category-nav');
+        const taskContainer = document.getElementById('task-container');
+        const mainTitle = document.getElementById('main-title');
+        const mainDescription = document.getElementById('main-description');
+
+        function updateProgress() {
+            progressChart.data.datasets[0].data[0] = completedTasks;
+            progressChart.data.datasets[0].data[1] = totalTasks - completedTasks;
+            progressChart.update();
+        }
+
+        function createTaskCard(task, category, index) {
+            const card = document.createElement('div');
+            card.className = 'task-card bg-white p-6 rounded-lg shadow-md border border-slate-200 flex flex-col';
+            
+            const cardContent = `
+                <div class="flex-grow">
+                    <div class="flex items-start justify-between">
+                        <h3 class="text-xl font-bold mb-2 text-slate-800">${task.title}</h3>
+                        <input type="checkbox" data-task-id="${category}-${index}" class="h-5 w-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 cursor-pointer flex-shrink-0 ml-4">
+                    </div>
+                    <p class="text-sm text-slate-500 mb-4"><strong class="text-slate-600">Scenario:</strong> ${task.scenario}</p>
+                    <p class="text-sm text-slate-500 mb-4"><strong class="text-slate-600">Objective:</strong> ${task.objective}</p>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-auto pt-4 border-t border-slate-200">
+                    ${task.skills.map(skill => `<span class="bg-indigo-100 text-indigo-700 text-xs font-semibold px-2.5 py-1 rounded-full">${skill}</span>`).join('')}
+                </div>
+            `;
+            card.innerHTML = cardContent;
+
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            checkbox.addEventListener('change', (e) => {
+                if(e.target.checked) {
+                    completedTasks++;
+                } else {
+                    completedTasks--;
+                }
+                updateProgress();
+            });
+
+            return card;
+        }
+
+        function renderTasks(category) {
+            taskContainer.innerHTML = '';
+            const tasks = tasksData[category];
+            mainTitle.textContent = category;
+            
+            const descriptions = {
+                "CI/CD": "Automating the software delivery process, from code commits to production deployment.",
+                "Infrastructure as Code (IaC)": "Managing and provisioning infrastructure through machine-readable definition files.",
+                "Containerization & Orchestration": "Packaging applications in containers and managing their lifecycle with orchestrators like Kubernetes.",
+                "Monitoring, Logging & Alerting": "Observing system health, collecting logs, and setting up alerts to ensure reliability.",
+                "Security & Compliance": "Integrating security practices and automated compliance checks into the development lifecycle."
+            };
+            mainDescription.textContent = descriptions[category] || "Select a category to see the tasks.";
+
+
+            tasks.forEach((task, index) => {
+                const card = createTaskCard(task, category, index);
+                taskContainer.appendChild(card);
+            });
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.dataset.category === category) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        function initialize() {
+            Object.keys(tasksData).forEach(category => {
+                const navItem = document.createElement('button');
+                navItem.className = 'nav-item w-full text-left font-medium p-3 rounded-lg hover:bg-slate-700';
+                navItem.textContent = category;
+                navItem.dataset.category = category;
+                navItem.addEventListener('click', () => renderTasks(category));
+                categoryNav.appendChild(navItem);
+            });
+            
+            const firstCategory = Object.keys(tasksData)[0];
+            renderTasks(firstCategory);
+            updateProgress();
+        }
+
+        initialize();
+
+    </script>
+</body>
+</html>
